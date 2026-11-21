@@ -1,6 +1,8 @@
 """Reglas de calidad de datos aplicadas al resultado de cada mes."""
 from __future__ import annotations
 
+import math
+
 import pandas as pd
 
 TD_RANGE = (3.0, 30.0)  # rango plausible de la TD nacional mensual
@@ -21,7 +23,7 @@ def validate_month(df: pd.DataFrame, td: float | None) -> list[str]:
         issues.append("hay ocupados fuera de la PET")
     if df["dpto"].isna().any():
         issues.append("registros sin departamento")
-    if td is None:
+    if td is None or math.isnan(td):  # NaN: ver D-03-1 / DM-P02
         issues.append("TD no calculable (fuerza de trabajo vacía)")
     elif not TD_RANGE[0] <= td <= TD_RANGE[1]:
         issues.append(f"TD fuera de rango plausible: {td:.2f}%")
