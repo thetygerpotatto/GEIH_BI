@@ -14,5 +14,5 @@ line-length = 110
 [tool.mutmut]
 source_paths = ["geih_bi/"]
 only_mutate = ["geih_bi/etl/validate.py", "geih_bi/analytics/indicators.py", "geih_bi/models/filters.py"]
-pytest_add_cli_args_test_selection = ["tests/unit", "tests/logic", "tests/integration"]
+pytest_add_cli_args_test_selection = ["tests/unit", "tests/logic", "tests/integration", "tests/mutacion/test_mut_validate.py", "tests/mutacion/test_mut_indicators.py"]
 # tests/functional excluidas: dependen de app.py y Streamlit AppTest (UI), fuera del alcance
