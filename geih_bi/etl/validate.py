@@ -11,10 +11,13 @@ def validate_month(df: pd.DataFrame, td: float | None) -> list[str]:
     issues: list[str] = []
     periods = df["periodo"].dropna().unique()
     if len(periods) != 1:
-        issues.append(f"se esperaba un único periodo y hay {sorted(periods)}")
-    if (df["ft"] != (df["oci"] + df["dsi"])).any():
+        issues.append(f"se esperaba un único periodo y hay {sorted(int(p) for p in periods)}")
+    # Las banderas llegan como 1/NA (Int8 nulable); NA significa "no", igual que en weighted_sums.
+    # Sin fillna, cualquier comparación con NA da NA y .any() la ignora (defecto DM-P01).
+    flags = df[["pet", "ft", "oci", "dsi"]].fillna(0)
+    if (flags["ft"] != (flags["oci"] + flags["dsi"])).any():
         issues.append("FT != OCI + DSI en algunos registros")
-    if ((df["oci"] == 1) & (df["pet"] != 1)).any():
+    if ((flags["oci"] == 1) & (flags["pet"] != 1)).any():
         issues.append("hay ocupados fuera de la PET")
     if df["dpto"].isna().any():
         issues.append("registros sin departamento")
