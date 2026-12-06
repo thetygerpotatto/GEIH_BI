@@ -57,7 +57,7 @@ def test_PLS_03_C07_claves_faltantes_se_tratan_como_cero():
     assert ind.td is None and ind.to is None and ind.tgp is None
 
 
-@pytest.mark.xfail(strict=True, reason="D-03-1: _ratio usa 'if den' y NaN es verdadero en Python")
+# Regresión de D-03-1 (corregido en la iteración 2).
 def test_PLS_03_C08_denominador_nan_no_produce_tasa():
     ind = indicators_from_sums({**MES, "w_ft": math.nan})
     assert ind.td is None, f"se esperaba None y se obtuvo {ind.td}"

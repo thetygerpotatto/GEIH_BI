@@ -9,6 +9,7 @@ meses las poblaciones se promedian (se divide por el número de meses), las tasa
 """
 from __future__ import annotations
 
+import math
 from dataclasses import asdict, dataclass
 
 import pandas as pd
@@ -32,7 +33,8 @@ class LaborIndicators:
 
 
 def _ratio(num: float, den: float) -> float | None:
-    return num / den * 100 if den else None
+    # D-03-1: NaN es "verdadero" en Python; un denominador NaN no debe producir una tasa.
+    return num / den * 100 if den and not math.isnan(den) else None
 
 
 def weighted_sums(df: pd.DataFrame) -> dict[str, float]:

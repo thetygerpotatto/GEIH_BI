@@ -81,7 +81,7 @@ def test_admin_cannot_deactivate_self(admin):
 
 
 def test_last_active_admin_cannot_be_deactivated(admin):
-    root = admin.create_user("root", "Admin", "secreta123", Role.ADMINISTRADOR)
+    admin.create_user("root", "Admin", "secreta123", Role.ADMINISTRADOR)
     other = admin.create_user("otro", "Otro", "secreta123", Role.ANALISTA)
     with pytest.raises(ValidationError, match="al menos un administrador"):
         admin.set_active(other, "root", False)

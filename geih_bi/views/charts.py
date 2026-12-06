@@ -108,3 +108,98 @@ def unemployment_by_sex_age(df: pd.DataFrame, dark: bool = False) -> go.Figure:
     fig.update_xaxes(title=None, ticksuffix=" años", showgrid=False)
     _percent_axis(fig)
     return fig
+
+
+def _rgba(hex_color: str, alpha: float) -> str:
+    r, g, b = (int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
+    return f"rgba({r},{g},{b},{alpha})"
+
+
+def employed_by_branch(df: pd.DataFrame, dark: bool = False) -> go.Figure:
+    """Ocupados por sección CIIU: barras horizontales ordenadas, una sola serie (HU 24)."""
+    pal = palette(dark)
+    data = df.sort_values("ocupados")
+    fig = go.Figure(go.Bar(
+        x=data["ocupados"] / 1000, y=data["rama"], orientation="h", marker_color=pal.series_1,
+        marker_line_width=0, customdata=data["participacion"],
+        hovertemplate="%{y}<br>%{x:,.1f} mil ocupados · %{customdata:.1f} %<extra></extra>",
+    ))
+    fig.update_layout(**{**_BASE_LAYOUT, "margin": dict(l=8, r=8, t=16, b=8)},
+                      height=max(320, 24 * len(data) + 60), bargap=0.25, showlegend=False,
+                      separators=",.")
+    fig.update_xaxes(ticksuffix=" mil", showgrid=True)
+    fig.update_yaxes(showgrid=False)
+    return fig
+
+
+def income_by_education(stats: pd.DataFrame, dark: bool = False) -> go.Figure:
+    """Diagrama de cajas horizontal con cuartiles ponderados precalculados; sin puntos atípicos (HU 25)."""
+    pal = palette(dark)
+    data = stats.iloc[::-1]  # el primer grupo educativo arriba
+    fig = go.Figure(go.Box(
+        y=data["grupo"], q1=data["q1"], median=data["mediana"], q3=data["q3"], orientation="h",
+        lowerfence=data["bigote_inferior"], upperfence=data["bigote_superior"], mean=data["media"],
+        boxpoints=False, boxmean=True, marker_color=pal.series_1, line_width=2, fillcolor=_rgba(pal.series_1, 0.25),
+        name="Ingreso laboral", hoverinfo="x",
+    ))
+    fig.update_layout(**_BASE_LAYOUT, height=max(320, 48 * len(data) + 60), showlegend=False, separators=",.")
+    fig.update_xaxes(tickprefix="$ ", tickformat=",.0f", showgrid=True, zeroline=False, rangemode="tozero")
+    fig.update_yaxes(showgrid=False)
+    return fig
+
+
+def forecast(history: pd.Series, forecast_df: pd.DataFrame, dark: bool = False) -> go.Figure:
+    """Serie observada, pronóstico y banda del 95 % en un solo eje (HU 26, 29)."""
+    pal = palette(dark)
+    hover = "%{x|%b %Y}<br>%{fullData.name}: %{y:.1f} %<extra></extra>"
+    fig = go.Figure()
+    band_x = list(forecast_df["fecha"]) + list(forecast_df["fecha"])[::-1]
+    band_y = list(forecast_df["superior"]) + list(forecast_df["inferior"])[::-1]
+    fig.add_trace(go.Scatter(x=band_x, y=band_y, mode="lines", fill="toself", fillcolor=_rgba(pal.series_2, 0.18),
+                             line=dict(width=0), name="Intervalo 95 %", hoverinfo="skip"))
+    fig.add_trace(go.Scatter(x=history.index, y=history.to_numpy(), name="Observada", mode="lines",
+                             line=dict(width=2, color=pal.series_1), hovertemplate=hover))
+    # el pronóstico arranca en el último mes observado para que la línea sea continua
+    fx = [history.index[-1], *forecast_df["fecha"]]
+    fy = [float(history.iloc[-1]), *forecast_df["td"]]
+    fig.add_trace(go.Scatter(x=fx, y=fy, name="Pronóstico", mode="lines+markers",
+                             line=dict(width=2, color=pal.series_2, dash="dash"), marker=dict(size=8),
+                             hovertemplate=hover))
+    last = forecast_df.iloc[-1]
+    fig.add_annotation(x=last["fecha"], y=last["td"], text=f"{last['td']:.1f} %".replace(".", ","),
+                       xanchor="left", xshift=8, showarrow=False, font=FONT)
+    fig.update_layout(**{**_BASE_LAYOUT, "margin": dict(l=8, r=48, t=16, b=8)}, height=400,
+                      hovermode="x unified")
+    _percent_axis(fig)
+    fig.update_xaxes(showgrid=False, tickformat="%b\n%Y")
+    return fig
+
+
+def actual_vs_predicted(predictions: pd.DataFrame, model: str, dark: bool = False) -> go.Figure:
+    """Valores reales frente a la predicción a un paso de un modelo en la validación (HU 27)."""
+    pal = palette(dark)
+    hover = "%{x|%b %Y}<br>%{fullData.name}: %{y:.2f} %<extra></extra>"
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=predictions["fecha"], y=predictions["real"], name="Real", mode="lines+markers",
+                             line=dict(width=2, color=pal.series_1), marker=dict(size=8), hovertemplate=hover))
+    fig.add_trace(go.Scatter(x=predictions["fecha"], y=predictions[model], name=model, mode="lines+markers",
+                             line=dict(width=2, color=pal.series_2, dash="dash"), marker=dict(size=8),
+                             hovertemplate=hover))
+    fig.update_layout(**_BASE_LAYOUT, height=360, hovermode="x unified")
+    _percent_axis(fig)
+    fig.update_xaxes(showgrid=False, tickformat="%b\n%Y", dtick="M1")
+    return fig
+
+
+def feature_importance(df: pd.DataFrame, dark: bool = False) -> go.Figure:
+    """Caída del AUC al quitar cada variable, de mayor a menor (HU 28)."""
+    pal = palette(dark)
+    data = df.sort_values("importancia")
+    fig = go.Figure(go.Bar(
+        x=data["importancia"], y=data["nombre"], orientation="h", marker_color=pal.series_1,
+        marker_line_width=0, hovertemplate="%{y}<br>Caída del AUC: %{x:.4f}<extra></extra>",
+    ))
+    fig.update_layout(**_BASE_LAYOUT, height=300, bargap=0.3, showlegend=False, separators=",.")
+    fig.update_xaxes(showgrid=True, zeroline=True, tickformat=".3f")
+    fig.update_yaxes(showgrid=False)
+    return fig

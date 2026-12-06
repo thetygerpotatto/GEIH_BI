@@ -11,6 +11,10 @@ addopts = "-q"
 [tool.ruff]
 line-length = 110
 
+[tool.ruff.lint]
+# Reglas por defecto de Ruff (errores de sintaxis e importaciones/variables sin uso) y orden de importaciones.
+select = ["E4", "E7", "E9", "F", "I"]
+
 [tool.mutmut]
 source_paths = ["geih_bi/"]
 only_mutate = ["geih_bi/etl/validate.py", "geih_bi/analytics/indicators.py", "geih_bi/models/filters.py"]

@@ -1,4 +1,4 @@
-"""Controlador de autenticación (HU 1)."""
+"""Controlador de autenticación (HU 1) y registro de accesos denegados (HU 2)."""
 from __future__ import annotations
 
 from geih_bi.core.security import PasswordHasher
@@ -22,3 +22,7 @@ class AuthController:
         success = bool(user and user.activo and valid)
         self._log.record(username, success)
         return user if success else None
+
+    def record_denied(self, user: User, page: str) -> None:
+        """Registra que ``user`` intentó abrir una página que no corresponde a su rol."""
+        self._log.record_denied(user.username, page)

@@ -140,7 +140,7 @@ def test_PLS_04_C14b_reactivar_un_usuario(admin, root, ana, users):
     assert users.find("ana").activo is True
 
 
-@pytest.mark.xfail(strict=True, reason="D-04-1: set_active cuenta mal a un admin que ya estaba inactivo")
+# Regresión de D-04-1 (corregido en la iteración 2).
 def test_PLS_04_C15_desactivar_admin_ya_inactivo_no_es_error(admin, root, users):
     """Desactivar a un admin que ya está inactivo no cambia nada: no debería exigir otro admin activo."""
     admin.create_user("admin2", "Segundo admin", CLAVE, Role.ADMINISTRADOR)

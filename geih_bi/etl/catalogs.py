@@ -65,6 +65,20 @@ POSICION_OCUPACIONAL: dict[int, str] = {
     9: "Otro",
 }
 
+# P3069 - número de personas que tiene la empresa, negocio o finca donde trabaja
+TAMANO_EMPRESA: dict[int, str] = {
+    1: "Trabaja solo",
+    2: "2 a 3 personas",
+    3: "4 a 5 personas",
+    4: "6 a 10 personas",
+    5: "11 a 19 personas",
+    6: "20 a 30 personas",
+    7: "31 a 50 personas",
+    8: "51 a 100 personas",
+    9: "101 a 200 personas",
+    10: "201 o más personas",
+}
+
 # Rangos de edad (límite inferior inclusivo); 15-28 es la definición DANE de "jóvenes"
 RANGOS_EDAD: list[tuple[int, int, str]] = [
     (0, 14, "0-14"),

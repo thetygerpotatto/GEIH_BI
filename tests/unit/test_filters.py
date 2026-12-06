@@ -34,3 +34,25 @@ def test_previous_year_only_with_one_year():
 def test_without_time_keeps_other_filters():
     f = DashboardFilters(anios=(2025,), meses=(3,), dptos=("11",)).without_time()
     assert (f.anios, f.meses, f.dptos) == ((), (), ("11",))
+
+
+# ------------------------------------------------------------- HU 15, 19
+def test_employment_filters_are_translated_to_fact_fields():
+    filters = DashboardFilters(anios=(2025,), ramas=("G", "C"), posiciones=(4,), tamanos_empresa=(1, 2))
+    assert FilterQueryBuilder.from_filters(filters) == {
+        "anio": 2025, "rama_seccion": {"$in": ["G", "C"]}, "posicion_ocupacional": 4,
+        "tamano_empresa": {"$in": [1, 2]},
+    }
+
+
+def test_has_employment_filters():
+    assert not DashboardFilters(sexos=(1,)).has_employment_filters
+    assert DashboardFilters(ramas=("G",)).has_employment_filters
+    assert DashboardFilters(posiciones=(1,)).has_employment_filters
+    assert DashboardFilters(tamanos_empresa=(10,)).has_employment_filters
+
+
+def test_without_employment_and_without_sex_keep_the_rest():
+    f = DashboardFilters(anios=(2025,), sexos=(2,), ramas=("G",), posiciones=(4,), tamanos_empresa=(1,))
+    assert f.without_employment() == DashboardFilters(anios=(2025,), sexos=(2,))
+    assert f.without_sex() == DashboardFilters(anios=(2025,), ramas=("G",), posiciones=(4,), tamanos_empresa=(1,))

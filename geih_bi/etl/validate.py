@@ -21,6 +21,9 @@ def validate_month(df: pd.DataFrame, td: float | None) -> list[str]:
         issues.append("FT != OCI + DSI en algunos registros")
     if ((flags["oci"] == 1) & (flags["pet"] != 1)).any():
         issues.append("hay ocupados fuera de la PET")
+    # D-01-1: toda persona fuera de la fuerza de trabajo también pertenece a la PET.
+    if "fft" in df and ((df["fft"].fillna(0) == 1) & (flags["pet"] != 1)).any():
+        issues.append("hay personas fuera de la fuerza de trabajo que no pertenecen a la PET")
     if df["dpto"].isna().any():
         issues.append("registros sin departamento")
     if td is None or math.isnan(td):  # NaN: ver D-03-1 / DM-P02

@@ -9,9 +9,14 @@
 >   pre-aggregated monthly cube. Loads are idempotent and logged per run.
 > - **Dashboard** (Streamlit + Plotly) with **role-based access** (admin / analyst / manager). Unemployment,
 >   employment and participation rates are weighted by the official expansion factor (DANE methodology).
-> - **82 automated tests** (unit, integration, functional) with `pytest --cov`. MongoDB runs via Docker Compose.
+>   10 filters, 12 descriptive metrics (income, informality, hours, gender gap…), CSV export and an audit log.
+> - **Forecasting**: 6-month unemployment forecast with a 95 % band, picked by walk-forward validation among a
+>   seasonal baseline, SARIMA and Gradient Boosting (MAE/RMSE/MAPE), plus a weighted logistic model of
+>   unemployment risk by profile (AUC, drop-column importance).
+> - **341 automated tests** (unit, logic, integration, functional, mutation) with `pytest --cov` (94 % coverage).
+>   MongoDB runs via Docker Compose.
 >
-> Stack: Python 3.11 · pandas · PyArrow · MongoDB · Streamlit · Plotly · Docker · pytest
+> Stack: Python 3.11 · pandas · PyArrow · MongoDB · Streamlit · Plotly · scikit-learn · statsmodels · Docker · pytest
 >
 > *The rest of this README is in Spanish.*
 
@@ -58,6 +63,30 @@ Variables de entorno: `GEIH_DATA_DIR`, `GEIH_PROCESSED_DIR`, `MONGO_URI`, `MONGO
 - **Agregado `cubo_mensual`**: sumas ponderadas por periodo × departamento × zona × sexo × edad × educación.
 
 Los indicadores (TD, TO, TGP) siempre se ponderan por `fex` (FEX_C18). Ver `geih_bi/analytics/indicators.py`.
+
+## Aplicación
+
+```bash
+.venv/bin/python -m geih_bi.cli create-user admin "Nombre Apellido" administrador
+.venv/bin/streamlit run app.py
+```
+
+| Rol | Páginas |
+|---|---|
+| Administrador | Usuarios (crear, cambiar rol, desactivar), Calidad de datos, Bitácora |
+| Analista | Tablero (completo + exportación CSV), Pronóstico y modelos, Proyecciones |
+| Gerente | Tablero (tasas, población, informalidad, brecha de género, ramas), Proyecciones |
+
+Una página que no corresponde al rol muestra "Acceso denegado" y el intento queda en la bitácora.
+
+- **Fuentes de datos del tablero**: el cubo `cubo_mensual` para las tasas; el hecho `personas_mes` cuando se
+  filtra por rama, posición ocupacional o tamaño de empresa, y para la mediana y los cuartiles del ingreso
+  (`models/repositories.py`, `FactRepository`: devuelve las mismas medidas que el cubo).
+- **Pronóstico** (`analytics/forecasting.py`): línea base estacional, SARIMA(1,0,0)(0,1,1)₁₂ y Gradient Boosting,
+  validados *walk-forward* sobre los últimos 12 meses; se pronostica con el de menor MAE.
+- **Clasificador** (`analytics/classifier.py`): regresión logística ponderada por FEX_C18 sobre las celdas del
+  cubo; se entrena con los meses anteriores a los últimos 12 y se evalúa (AUC) con esos 12.
+- Los modelos se entrenan al abrir la página por primera vez (≈ 5 s) y se reutilizan hasta la siguiente carga ETL.
 
 ## Pruebas
 

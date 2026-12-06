@@ -49,7 +49,7 @@ def test_PLS_01_C07_dato_contradictorio_es_detectado_por_la_validacion():
     assert "FT != OCI + DSI en algunos registros" in problemas
 
 
-@pytest.mark.xfail(strict=True, reason="D-01-1: validate_month no verifica que FFT ⊂ PET")
+# Regresión de D-01-1 (corregido en la iteración 2).
 def test_PLS_01_C08_inactivo_fuera_de_la_pet_es_detectado():
     """fft=1 con pet=0 es imposible según el DANE: se clasifica 'inactivo' y ninguna regla lo reporta."""
     assert condicion_laboral(_personas((0, 0, 1, 0))).iloc[0] == "inactivo"
