@@ -47,7 +47,11 @@ def test_gerente_sees_dashboard_without_sex_age_chart(app):
     assert not app.exception
     assert app.title[0].value == "Tablero del mercado laboral"
     labels = [m.label for m in app.metric]
-    assert "Tasa de desempleo (TD)" in labels and len(labels) == 6
+    assert "Tasa de desempleo (TD)" in labels
+    # 6 tasas y poblaciones + informalidad y brecha de género (HU 13, 15); sin ingreso ni horas (HU 12, 14)
+    assert len(labels) == 8
+    assert "Tasa de informalidad (proxy)" in labels and "Brecha de género en la TD" in labels
+    assert "Ingreso laboral promedio" not in labels
     assert "Ver datos por sexo y edad" not in [e.label for e in app.expander]
 
 

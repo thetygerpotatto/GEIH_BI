@@ -41,7 +41,7 @@ Como **usuario autenticado** deseo ver un menú con las opciones de mi rol, para
 - El menú del Administrador, del Analista y del Gerente muestra únicamente las opciones de la matriz de acceso (ver final del documento).
 - Si un usuario intenta abrir una página que no corresponde a su rol, se le niega el acceso y se registra el intento.
 
-Prioridad: Alta · Estimación: 3 · Iteración: 1 · Estado: En progreso (el menú muestra solo las páginas del rol y las demás no se pueden abrir; falta registrar los intentos de acceso a páginas no permitidas)
+Prioridad: Alta · Estimación: 3 · Iteración: 1 · Estado: Hecha (el menú enlaza solo las páginas del rol; abrir otra por URL, incluso antes de iniciar sesión, muestra "Acceso denegado" y el intento queda en `bitacora_accesos` con la página solicitada)
 
 ### Historia de usuario: 3. Cerrar sesión
 Como **usuario autenticado** deseo cerrar sesión, para que nadie más use mi cuenta en el equipo.
@@ -73,7 +73,7 @@ Como **administrador** deseo editar el rol de un usuario o desactivarlo, para ma
 - Un usuario desactivado no puede iniciar sesión.
 - El administrador no puede desactivarse a sí mismo ni dejar el sistema sin administradores.
 
-Prioridad: Media · Estimación: 2 · Iteración: 2 · Estado: En progreso (el controlador ya desactiva usuarios con sus reglas y el login rechaza a los inactivos; falta la vista y la edición del rol)
+Prioridad: Media · Estimación: 2 · Iteración: 2 · Estado: Hecha (formulario "Editar usuario" en Usuarios: rol y cuenta activa; el administrador tampoco puede cambiar su propio rol)
 
 ### Historia de usuario: 6. Procesar los archivos de la GEIH
 Como **administrador** deseo ejecutar la extracción y transformación de los archivos mensuales del DANE, para preparar los datos de 2022 a 2025 sin hacerlo a mano.
@@ -102,7 +102,7 @@ Como **administrador** deseo ver un informe de calidad por mes, para saber si lo
 - Por cada mes se muestran: filas de entrada por módulo, duplicados eliminados, registros huérfanos, registros sin factor de expansión, valores anulados, filas de salida y TD calculada.
 - Se resaltan los meses que no superan las reglas de validación (FT = OCI + DSI, ocupados dentro de la PET, TD plausible).
 
-Prioridad: Media · Estimación: 3 · Iteración: 1 · Estado: En progreso (la vista "Calidad de datos" ya existe; falta mostrar las filas de entrada de Fuerza de trabajo, Ocupados y No ocupados, hoy solo muestra Características)
+Prioridad: Media · Estimación: 3 · Iteración: 1 · Estado: Hecha (filas de entrada de los 4 módulos; los meses con problemas se resaltan en la tabla)
 
 ### Historia de usuario: 9. Bitácora del sistema
 Como **administrador** deseo consultar la bitácora de ejecuciones ETL y de inicios de sesión, para auditar el uso del sistema.
@@ -111,7 +111,7 @@ Como **administrador** deseo consultar la bitácora de ejecuciones ETL y de inic
 - Se listan fecha, usuario y resultado de cada inicio de sesión (exitoso o fallido).
 - Se listan fecha, periodos y documentos de cada ejecución ETL.
 
-Prioridad: Baja · Estimación: 2 · Iteración: 2 · Estado: En progreso (los inicios de sesión y las cargas ETL ya se registran en `bitacora_accesos` y `etl_ejecuciones`; falta la vista)
+Prioridad: Baja · Estimación: 2 · Iteración: 2 · Estado: Hecha (página "Bitácora": accesos con filtro por resultado, incluidos los denegados de la HU 2, y ejecuciones ETL; fechas en hora de Colombia)
 
 ---
 
@@ -142,7 +142,7 @@ Como **analista** deseo ver el ingreso laboral promedio y mediano de los ocupado
 - Solo se consideran ocupados con ingreso mayor a cero.
 - Ambas cifras están ponderadas por el factor de expansión.
 
-Prioridad: Media · Estimación: 3 · Iteración: 2 · Estado: Pendiente (el cubo ya trae las sumas de ingreso; la mediana tendrá que calcularse sobre `personas_mes`)
+Prioridad: Media · Estimación: 3 · Iteración: 2 · Estado: Hecha (promedio y mediana ponderados sobre `personas_mes`; 2025 nacional: promedio $ 1.906.078, mediana $ 1.423.500)
 
 ### Historia de usuario: 13. Tasa de informalidad
 Como **gerente** deseo ver el porcentaje de ocupados que no cotizan a pensión, para identificar la magnitud de la informalidad laboral.
@@ -151,7 +151,7 @@ Como **gerente** deseo ver el porcentaje de ocupados que no cotizan a pensión, 
 - Se calcula sobre los ocupados con dato de cotización; los pensionados se cuentan como formales.
 - Se indica en pantalla que es una aproximación (proxy) a la definición oficial del DANE.
 
-Prioridad: Media · Estimación: 2 · Iteración: 2 · Estado: Pendiente (el ETL ya calcula `informal` y el cubo trae sus sumas)
+Prioridad: Media · Estimación: 2 · Iteración: 2 · Estado: Hecha (tarjeta "Tasa de informalidad (proxy)" con la aclaración en la ayuda; 2025 nacional: 55,1 %)
 
 ### Historia de usuario: 14. Horas trabajadas y duración del desempleo
 Como **analista** deseo ver las horas semanales promedio trabajadas por los ocupados y las semanas promedio que llevan buscando empleo los desocupados, para analizar la intensidad del trabajo y la dificultad para conseguir empleo.
@@ -160,7 +160,7 @@ Como **analista** deseo ver las horas semanales promedio trabajadas por los ocup
 - Se excluyen valores fuera de rango (más de 130 horas semanales o negativos).
 - Ambas métricas responden a los filtros activos.
 
-Prioridad: Media · Estimación: 2 · Iteración: 2 · Estado: Pendiente (el ETL ya anula horas negativas o mayores a 130 y el cubo trae las sumas)
+Prioridad: Media · Estimación: 2 · Iteración: 2 · Estado: Hecha (2025 nacional: 43,4 horas semanales y 29,5 semanas buscando empleo)
 
 ### Historia de usuario: 15. Brecha de género
 Como **gerente** deseo ver la diferencia de la tasa de desempleo entre mujeres y hombres, para evaluar la equidad en el mercado laboral.
@@ -169,7 +169,7 @@ Como **gerente** deseo ver la diferencia de la tasa de desempleo entre mujeres y
 - Se muestra la TD de cada sexo y la brecha en puntos porcentuales.
 - La brecha responde a los demás filtros (departamento, edad, periodo).
 
-Prioridad: Media · Estimación: 2 · Iteración: 2 · Estado: Pendiente
+Prioridad: Media · Estimación: 2 · Iteración: 2 · Estado: Hecha (brecha = TD mujeres − TD hombres; ignora el filtro de sexo y no aplica con filtros de empleo; 2025 nacional: +4,4 p.p.)
 
 ---
 
@@ -209,7 +209,7 @@ Como **analista** deseo filtrar por rama de actividad económica, posición ocup
 - Filtros: rama (secciones CIIU Rev. 4), posición ocupacional y tamaño de empresa.
 - Al usar estos filtros, las métricas que solo aplican a ocupados se recalculan y las demás indican "no aplica".
 
-Prioridad: Media · Estimación: 3 · Iteración: 2 · Estado: Pendiente
+Prioridad: Media · Estimación: 3 · Iteración: 2 · Estado: Hecha (con estos filtros las consultas van a `personas_mes`; TD, TO, TGP, desocupados, inactivos, semanas buscando y brecha muestran "No aplica", y las gráficas de tasas ignoran estos filtros)
 
 ### Historia de usuario: 20. Limpiar filtros
 Como **usuario del dashboard** deseo restablecer todos los filtros con un botón, para volver rápidamente a la vista nacional.
@@ -217,7 +217,7 @@ Como **usuario del dashboard** deseo restablecer todos los filtros con un botón
 **Criterios de aceptación**
 - Un clic devuelve los 10 filtros a su valor por defecto (todos los valores, último año disponible).
 
-Prioridad: Baja · Estimación: 1 · Iteración: 1 · Estado: Hecha (restablece los 7 filtros actuales; los 3 de la HU 19 se agregarán al implementarla)
+Prioridad: Baja · Estimación: 1 · Iteración: 1 · Estado: Hecha (restablece los 10 filtros)
 
 ---
 
@@ -255,7 +255,7 @@ Como **gerente** deseo ver la distribución de los ocupados por rama de activida
 **Criterios de aceptación**
 - Treemap o barras con el número de ocupados y su participación porcentual por sección CIIU.
 
-Prioridad: Media · Estimación: 3 · Iteración: 2 · Estado: Pendiente
+Prioridad: Media · Estimación: 3 · Iteración: 2 · Estado: Hecha (barras horizontales ordenadas con promedio mensual de ocupados y participación)
 
 ### Historia de usuario: 25. Ingreso según nivel educativo
 Como **analista** deseo ver la distribución del ingreso laboral por nivel educativo en un diagrama de cajas, para analizar el retorno de la educación.
@@ -263,7 +263,7 @@ Como **analista** deseo ver la distribución del ingreso laboral por nivel educa
 **Criterios de aceptación**
 - Una caja por grupo educativo; se omiten los valores atípicos extremos de la visualización (no del cálculo).
 
-Prioridad: Media · Estimación: 3 · Iteración: 2 · Estado: Pendiente
+Prioridad: Media · Estimación: 3 · Iteración: 2 · Estado: Hecha (cuartiles ponderados; bigotes a 1,5 RIC; grupos con al menos 30 encuestados)
 
 ---
 
@@ -277,7 +277,7 @@ Como **analista** deseo ver el pronóstico de la TD nacional para los próximos 
 - Se muestran la TD proyectada para el próximo mes y para el sexto mes.
 - El modelo solo se entrena con datos anteriores al periodo pronosticado.
 
-Prioridad: Alta · Estimación: 8 · Iteración: 2 · Estado: Pendiente
+Prioridad: Alta · Estimación: 8 · Iteración: 2 · Estado: Hecha (página "Pronóstico y modelos"; con los datos 2022–2025 el mejor modelo es SARIMA: TD de 10,9 % en enero de 2026 y 8,4 % en junio de 2026)
 
 ### Historia de usuario: 27. Evaluación de los modelos predictivos
 Como **analista** deseo comparar el desempeño de varios modelos (línea base estacional, SARIMA y Gradient Boosting) con MAE, RMSE y MAPE, para elegir el pronóstico más confiable.
@@ -287,7 +287,7 @@ Como **analista** deseo comparar el desempeño de varios modelos (línea base es
 - Tabla con MAE, RMSE y MAPE por modelo y gráfica de valores reales frente a predichos.
 - Se resalta el mejor modelo y si supera a la línea base.
 
-Prioridad: Alta · Estimación: 8 · Iteración: 2 · Estado: Pendiente
+Prioridad: Alta · Estimación: 8 · Iteración: 2 · Estado: Hecha (MAE 2025: SARIMA 0,40 p.p., Gradient Boosting 0,69 p.p., línea base 1,27 p.p.; SARIMA supera a la línea base)
 
 ### Historia de usuario: 28. Probabilidad de desempleo según perfil
 Como **analista** deseo ingresar un perfil (sexo, edad, nivel educativo, departamento, zona) y obtener la probabilidad de estar desempleado, para identificar perfiles de riesgo.
@@ -296,7 +296,7 @@ Como **analista** deseo ingresar un perfil (sexo, edad, nivel educativo, departa
 - Modelo de clasificación entrenado sobre la fuerza de trabajo, con su AUC visible.
 - Gráfica de importancia de variables del modelo.
 
-Prioridad: Media · Estimación: 8 · Iteración: 2 · Estado: Pendiente
+Prioridad: Media · Estimación: 8 · Iteración: 2 · Estado: Hecha (regresión logística ponderada sobre las celdas del cubo, entrenada con 2022–2024 y evaluada con 2025: AUC 0,659; la edad es la variable más importante)
 
 ### Historia de usuario: 29. Resumen ejecutivo de proyecciones
 Como **gerente** deseo ver un resumen con el escenario base, optimista y pesimista de la TD, para apoyar decisiones sin entrar en el detalle técnico de los modelos.
@@ -305,7 +305,7 @@ Como **gerente** deseo ver un resumen con el escenario base, optimista y pesimis
 - Los escenarios corresponden al pronóstico y a los límites del intervalo de confianza del mejor modelo.
 - Texto breve que indique si se espera aumento o disminución del desempleo.
 
-Prioridad: Media · Estimación: 3 · Iteración: 2 · Estado: Pendiente
+Prioridad: Media · Estimación: 3 · Iteración: 2 · Estado: Hecha (página "Proyecciones": escenarios a junio de 2026 de 6,1 %, 8,4 % y 10,6 %; se espera una disminución de 0,5 p.p. interanual)
 
 ---
 
@@ -318,7 +318,7 @@ Como **analista** deseo exportar las métricas y los datos agregados con los fil
 - El archivo incluye los filtros aplicados y la fecha de generación.
 - Solo se exportan datos agregados (nunca registros individuales de encuestados).
 
-Prioridad: Baja · Estimación: 2 · Iteración: 2 · Estado: Pendiente
+Prioridad: Baja · Estimación: 2 · Iteración: 2 · Estado: Hecha (tres CSV: indicadores, serie mensual y por departamento; separador `;` y coma decimal para Excel)
 
 ---
 
@@ -356,10 +356,13 @@ Prioridad: Baja · Estimación: 2 · Iteración: 2 · Estado: Pendiente
 | 1 | 9–12 (entrega 09-11-2026) | 1, 2, 3, 4, 6, 7, 8, 10, 11, 16, 17, 18, 20, 21, 22, 23 | 16 |
 | 2 | 13–16 (entrega 09-12-2026) | 5, 9, 12, 13, 14, 15, 19, 24, 25, 26, 27, 28, 29, 30 | 14 |
 
-## Avance (revisado el 09-11-2026)
+## Avance (revisado el 06-12-2026)
 
 | Iteración | Hechas | En progreso | Pendientes |
 |---|---|---|---|
-| 1 | 14 de 16: 1, 3, 4, 6, 7, 10, 11, 16, 17, 18, 20, 21, 22, 23 | 2, 8 | — |
-| 2 | 0 de 14 | 5, 9 | 12, 13, 14, 15, 19, 24, 25, 26, 27, 28, 29, 30 |
-| **Total** | **14 de 30** | **4** | **12** |
+| 1 | 16 de 16 | — | — |
+| 2 | 14 de 14 | — | — |
+| **Total** | **30 de 30** | **0** | **0** |
+
+Pruebas automatizadas: 341 (338 aprobadas y 3 *xfail* que documentan los defectos D-01-1, D-03-1 y D-04-1),
+cobertura del 94 %.

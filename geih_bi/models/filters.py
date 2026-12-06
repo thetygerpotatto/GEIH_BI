@@ -18,6 +18,10 @@ class DashboardFilters:
     sexos: tuple[int, ...] = ()
     rangos_edad: tuple[str, ...] = ()
     grupos_educativos: tuple[str, ...] = ()
+    # filtros de empleo (HU 19): solo existen en el hecho personas_mes, no en el cubo
+    ramas: tuple[str, ...] = ()
+    posiciones: tuple[int, ...] = ()
+    tamanos_empresa: tuple[int, ...] = ()
 
     def previous_year(self) -> "DashboardFilters | None":
         """Mismos filtros un año antes; solo aplica si hay exactamente un año seleccionado."""
@@ -28,6 +32,19 @@ class DashboardFilters:
     def without_time(self) -> "DashboardFilters":
         """Mismos filtros sin restricción de año ni mes (para series históricas)."""
         return replace(self, anios=(), meses=())
+
+    def without_sex(self) -> "DashboardFilters":
+        """Mismos filtros para ambos sexos (brecha de género, HU 15)."""
+        return replace(self, sexos=())
+
+    def without_employment(self) -> "DashboardFilters":
+        """Mismos filtros sin los de empleo (para indicadores que se calculan sobre toda la población)."""
+        return replace(self, ramas=(), posiciones=(), tamanos_empresa=())
+
+    @property
+    def has_employment_filters(self) -> bool:
+        """Con filtros de empleo solo quedan ocupados: TD, TO y TGP dejan de tener sentido."""
+        return bool(self.ramas or self.posiciones or self.tamanos_empresa)
 
 
 class FilterQueryBuilder:
@@ -63,6 +80,15 @@ class FilterQueryBuilder:
     def education_groups(self, values: Iterable[str]) -> "FilterQueryBuilder":
         return self._in("grupo_educativo", values)
 
+    def branches(self, values: Iterable[str]) -> "FilterQueryBuilder":
+        return self._in("rama_seccion", values)
+
+    def positions(self, values: Iterable[int]) -> "FilterQueryBuilder":
+        return self._in("posicion_ocupacional", values)
+
+    def company_sizes(self, values: Iterable[int]) -> "FilterQueryBuilder":
+        return self._in("tamano_empresa", values)
+
     def build(self) -> dict[str, Any]:
         return dict(self._match)
 
@@ -77,5 +103,8 @@ class FilterQueryBuilder:
             .sexes(filters.sexos)
             .age_ranges(filters.rangos_edad)
             .education_groups(filters.grupos_educativos)
+            .branches(filters.ramas)
+            .positions(filters.posiciones)
+            .company_sizes(filters.tamanos_empresa)
             .build()
         )
